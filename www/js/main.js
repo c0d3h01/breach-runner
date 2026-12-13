@@ -1,7 +1,7 @@
-// Breach Runner: screens, input, game loop, saves.
+// Breach Runner SOC edition: screens, input, game loop, saves, triage drill and incident reports.
 (function () {
   'use strict';
-  const Sim = window.Sim, R = window.Render, Sfx = window.Sfx, CASES = window.CASES;
+  const Sim = window.Sim, R = window.Render, Sfx = window.Sfx, CASES = window.CASES, SOC = window.SOC;
   const VH = 200;
   const $ = (id) => document.getElementById(id);
   const cv = $('cv'), ctx = cv.getContext('2d');
@@ -9,7 +9,7 @@
 
   // ---------- save ----------
   const KEY = 'breach_runner_save_v1';
-  let save = { done: {}, sfx: true, music: true, lefty: false, big: false };
+  let save = { done: {}, sfx: true, music: true, lefty: false, big: false, glow: true, crt: false, triage: { right: 0, total: 0 }, assistOk: true };
   function load() {
     let raw = null;
     try { raw = localStorage.getItem(KEY); } catch (e) { /* storage may be blocked */ }
@@ -69,6 +69,7 @@
   const jEnd = (e) => { jPointers.delete(e.pointerId); padJ = jPointers.size > 0; jb.classList.toggle('on', padJ); syncKeys(); };
   jb.addEventListener('pointerup', jEnd); jb.addEventListener('pointercancel', jEnd);
   function clearInput() { dPointers.clear(); jPointers.clear(); padL = padR = padJ = false; for (const k in keys) keys[k] = false; dpadUpdate(); jb.classList.remove('on'); }
+  function applyLook() { document.body.classList.toggle('crt', !!save.crt); }
   function applyPadPrefs() { $('pad').classList.toggle('lefty', !!save.lefty); $('pad').classList.toggle('big', !!save.big); }
   applyPadPrefs();
 
@@ -139,10 +140,24 @@
     $('bfAtk').textContent = 'Attack: ' + c.attack;
     $('bfList').innerHTML = c.brief.map((b) => `<li>${esc(b)}</li>`).join('');
     $('bfHint').textContent = c.hint ? 'Field tip: ' + c.hint : '';
+    $('bfIntel').innerHTML = intelHtml(c);
     attractTheme = c.theme;
     show('brief');
   }
   $('bStart').onclick = () => { Sfx.play('tap'); startCase(cur); };
+  function killChain(stages, at) {
+    return `<div class="kc">${SOC.STAGES.map((n, k) => `<span class="${stages.includes(k) ? 'on' : ''}${k === at ? ' at' : ''}">${esc(n)}</span>`).join('')}</div>`;
+  }
+  function techChips(p) {
+    return p.techniques.length ? p.techniques.map(([id, n]) => `<span class="tech"><b>${esc(id)}</b> ${esc(n)}</span>`).join('') : '<span class="tech">Not an attack: an accident. Study it for detection and recovery.</span>';
+  }
+  function intelHtml(c) {
+    const p = SOC.profile(c);
+    return `<h4>THREAT INTEL <small>${esc(p.sev)}</small></h4>
+      <p class="sub">MITRE ATT&amp;CK techniques to study for this kind of attack</p><div class="techs">${techChips(p)}</div>
+      <p class="sub">Kill chain stages this kind of attack leans on</p>${killChain(p.stages, -1)}
+      <p class="sub">What a SOC could watch for</p><ul class="watch">${p.detect.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>`;
+  }
 
   function renderFiles() {
     const done = CASES.filter((c) => save.done[c.id]);
@@ -152,20 +167,24 @@
       return `<details class="file"><summary>${esc(c.title)} <span>· ${esc(c.org)} · ${esc(c.year)} · ${esc(c.tier)}</span></summary>
         <h4>WHAT HAPPENED</h4><ul>${c.brief.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>
         <h4>LESSONS</h4><ul>${c.lessons.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>
+        <h4>ATT&amp;CK TECHNIQUES TO STUDY</h4><div class="techs">${techChips(SOC.profile(c))}</div>
+        <h4>RESPONSE PLAYBOOK</h4><ol>${SOC.profile(c).respond.map((b) => `<li>${esc(b)}</li>`).join('')}</ol>
         <h4>QUIZ ANSWERS</h4><ul>${c.qs.map((q) => `<li><b>${esc(q.q)}</b><br>${esc(q.o[q.a])}. ${esc(q.why)}</li>`).join('')}</ul></details>`;
     }).join('');
   }
 
   function renderSettings() {
-    $('sSfx').checked = save.sfx; $('sMusic').checked = save.music; $('sLefty').checked = save.lefty; $('sBig').checked = save.big;
+    $('sSfx').checked = save.sfx; $('sMusic').checked = save.music; $('sLefty').checked = save.lefty; $('sBig').checked = save.big; $('sGlow').checked = save.glow !== false; $('sCrt').checked = !!save.crt;
   }
   $('sSfx').onchange = (e) => { save.sfx = Sfx.sfxOn = e.target.checked; persist(); };
   $('sMusic').onchange = (e) => { save.music = Sfx.musicOn = e.target.checked; persist(); if (save.music) Sfx.music(0); else Sfx.stopMusic(); };
   $('sLefty').onchange = (e) => { save.lefty = e.target.checked; persist(); applyPadPrefs(); };
   $('sBig').onchange = (e) => { save.big = e.target.checked; persist(); applyPadPrefs(); };
+  $('sGlow').onchange = (e) => { save.glow = e.target.checked; persist(); };
+  $('sCrt').onchange = (e) => { save.crt = e.target.checked; persist(); applyLook(); };
   $('sReset').onclick = () => modal(`<h2>Reset all progress?</h2><p class="q">This clears every case, star and case file.</p>
       <div class="row"><button class="btn" data-a="no">Cancel</button><button class="btn danger" data-a="yes">Reset</button></div>`, {
-    no: closeModal, yes: () => { save.done = {}; persist(); closeModal(); show('title'); mode = 'title'; },
+    no: closeModal, yes: () => { save.done = {}; save.triage = { right: 0, total: 0 }; persist(); closeModal(); show('title'); mode = 'title'; },
   }, 'no');
 
   // ---------- modal ----------
@@ -200,7 +219,7 @@
 
   function startCase(i) {
     cur = i; C = CASES[i]; L = Sim.build(C.ops); s = Sim.newRun(L);
-    run = { wrong: {}, tips: {}, startDeaths: 0 };
+    run = { wrong: {}, tips: {}, startDeaths: 0, causes: {}, assist: false, offered: false, prof: SOC.profile(C) };
     R.parts = []; R.cam = 0; R.setKillLabel(C.kill || 'STOP');
     document.querySelectorAll('.scr').forEach((x) => x.classList.remove('on'));
     $('hud').hidden = false; $('pad').hidden = false;
@@ -209,7 +228,16 @@
     mode = 'play'; clearInput();
     Sfx.music(musicOf(C));
     toast(C.hint || 'Run right. Reach the exit.', 3.5);
+    $('hKc').innerHTML = ''; kcAt = -2;
     updHud();
+  }
+  let kcAt = -2;
+  function updKc() {
+    if (!L || !run.prof) return;
+    const st = run.prof.stages, prog = Math.max(0, Math.min(0.999, s.p.x / (L.W * 16)));
+    const at = st[Math.floor(prog * st.length)];
+    if (at === kcAt) return; kcAt = at;
+    $('hKc').innerHTML = `<span>KILL CHAIN</span>${st.map((k) => `<i class="${k === at ? 'at' : k < at ? 'past' : ''}">${esc(SOC.STAGES[k])}</i>`).join('')}${run.assist ? '<span class="as">ASSIST</span>' : ''}`;
   }
   function updHud() {
     if (!L) return;
@@ -232,6 +260,17 @@
     }, 'go');
   }
   function resume() { closeModal(); mode = 'play'; clearInput(); }
+  // adaptive difficulty: after a rough patch, offer slow motion instead of letting frustration build
+  function offerAssist() {
+    if (mode !== 'play') return;
+    mode = 'paused'; clearInput();
+    modal(`<h2>Tough one <small>${esc(C.title)}</small></h2><p class="q">This stretch is costing you a lot of tries. Want to slow time to 75% for the rest of this case? It doesn't cost stars, and the incident report notes it.</p>
+      <div class="row"><button class="btn" data-a="no">No thanks</button><button class="btn" data-a="never">Don't offer again</button><button class="btn big" data-a="yes">Slow it down</button></div>`, {
+      yes: () => { run.assist = true; kcAt = -2; resume(); toast('Assist on: time runs at 75%.', 2.4); },
+      no: resume,
+      never: () => { save.assistOk = false; persist(); resume(); },
+    }, 'no');
+  }
   $('pauseBtn').onclick = () => { Sfx.play('tap'); pause(); };
 
   function shuffle(n, seed) { const a = [...Array(n).keys()]; let x = seed * 9301 + 49297; for (let i = n - 1; i > 0; i--) { x = (x * 9301 + 49297) % 233280; const j = Math.floor((x / 233280) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -260,20 +299,46 @@
 
   function finish() {
     mode = 'done'; clearInput();
+    Sfx.stopMusic(); Sfx.play('win');
+    if (cur === 0) { report(null); return; }
+    const tr = SOC.triage(C, cur * 13 + 5);
+    modal(`<h2>Triage drill <small>${esc(C.org)} · ${esc(C.year)}</small></h2>
+      <p class="q">Your SIEM fired three alerts during this incident. Only one is linked to this attack. Which one do you escalate?</p>
+      <div class="opts">${tr.alerts.map((a, k) => `<button class="opt alert" data-k="${k}"><b>ALERT ${k + 1}</b> ${esc(a.t)}</button>`).join('')}</div><div id="qwhy"></div>`, {}, null);
+    $('modalCard').querySelectorAll('.alert').forEach((b) => b.onclick = () => {
+      const k = +b.dataset.k, ok = tr.alerts[k].real;
+      $('modalCard').querySelectorAll('.alert').forEach((o) => { o.disabled = true; if (tr.alerts[+o.dataset.k].real) o.classList.add('ok'); });
+      if (!ok) b.classList.add('bad');
+      Sfx.play(ok ? 'right' : 'wrong');
+      save.triage = save.triage || { right: 0, total: 0 }; save.triage.total++; if (ok) save.triage.right++; persist();
+      const t0 = tr.technique;
+      $('qwhy').innerHTML = `<div class="why${ok ? '' : ' no'}">${ok ? '✔ True positive. ' : '✖ That one is normal day-to-day noise. '}The real signal fits ${t0 ? esc(t0[0] + ' ' + t0[1]) : 'this incident'}. Good triage means knowing what normal looks like.</div><div class="row"><button class="btn big" id="qGo">Write the incident report ▶</button></div>`;
+      $('qGo').onclick = () => { Sfx.play('tap'); report(ok); };
+      $('qGo').scrollIntoView({ block: 'nearest' });
+    });
+  }
+  function report(triageOk) {
     const chips = Object.keys(s.got).length, allChips = chips >= L.chips;
     const wrong = Object.keys(run.wrong).length, firstTry = C.qs.length - wrong;
     const stars = 1 + (wrong === 0 ? 1 : 0) + (allChips ? 1 : 0);
     const prev = save.done[C.id];
     const best = { stars: Math.max(stars, prev ? prev.stars : 0), deaths: Math.min(s.deaths, prev ? prev.deaths : 1e9), time: Math.min(s.time, prev ? prev.time : 1e9) };
     save.done[C.id] = best; persist();
-    Sfx.stopMusic(); Sfx.play('win');
     const nextI = cur + 1 < CASES.length ? cur + 1 : -1;
     const mm = Math.floor(s.time / 60), ss = Math.floor(s.time % 60);
-    modal(`<h2>Case closed <small>${esc(C.org)} · ${esc(C.year)}</small></h2>
+    const p = run.prof;
+    const top = Object.entries(run.causes).sort((a, b) => b[1] - a[1])[0];
+    modal(`<h2>Incident report <small>${esc(C.title)} · ${esc(C.org)} · ${esc(C.year)}</small></h2>
+      <div class="ir-top"><span class="sev s${p.sev.slice(-1)}">${esc(p.sev)}</span><span class="pill">${esc(C.attack)}</span><span class="pill ok">Status: closed</span></div>
       <div class="stars">${'★'.repeat(stars)}<i>${'★'.repeat(3 - stars)}</i></div>
-      <div class="stats"><div><b>${mm}:${String(ss).padStart(2, '0')}</b>time</div><div><b>${s.deaths}</b>deaths</div><div><b>${chips}/${L.chips}</b>data chips</div><div><b>${firstTry}/${C.qs.length}</b>right first try</div></div>
-      <p style="font-size:12px;opacity:.7;text-align:center">★ finish · ★ every answer right first try · ★ every data chip</p>
-      <h4>LESSONS FROM ${esc(C.org.toUpperCase())}</h4><ul>${C.lessons.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
+      <div class="stats"><div><b>${mm}:${String(ss).padStart(2, '0')}</b>time to close</div><div><b>${s.deaths}</b>deaths</div><div><b>${chips}/${L.chips}</b>evidence chips</div><div><b>${firstTry}/${C.qs.length}</b>right first try</div></div>
+      <p style="font-size:12px;opacity:.7;text-align:center">★ close the case · ★ every answer right first try · ★ every evidence chip${triageOk != null ? ' · Triage: ' + (triageOk ? 'true positive found' : 'missed') : ''}${run.assist ? ' · Assist used' : ''}</p>
+      <details open><summary>TIMELINE</summary><ol class="tl">${C.brief.map((b, k) => `<li><b>${k === 0 ? esc(C.year) : 'Then'}</b>${esc(b)}</li>`).join('')}</ol></details>
+      <details><summary>ATT&amp;CK TECHNIQUES TO STUDY</summary><div class="techs">${techChips(p)}</div>${killChain(p.stages, -1)}</details>
+      <details><summary>DETECTION OPPORTUNITIES</summary><ul>${p.detect.map((d) => `<li>${esc(d)}</li>`).join('')}</ul></details>
+      <details><summary>RESPONSE PLAYBOOK</summary><ol>${p.respond.map((d) => `<li>${esc(d)}</li>`).join('')}</ol></details>
+      <details open><summary>LESSONS FROM ${esc(C.org.toUpperCase())}</summary><ul>${C.lessons.map((l) => `<li>${esc(l)}</li>`).join('')}</ul></details>
+      ${top && top[1] >= 3 && TIPS[top[0]] ? `<p class="hint">Your run: most deaths came from one trap. ${esc(TIPS[top[0]])}</p>` : ''}
       <div class="row"><button class="btn" data-a="map">Cases</button><button class="btn" data-a="again">Replay</button>${nextI > 0 ? '<button class="btn big" data-a="next">Next case ▶</button>' : ''}</div>
       ${nextI < 0 ? '<p class="q" style="text-align:center;margin-top:8px">You closed every case. Check Case files to review them all.</p>' : ''}`, {
       map: () => { closeModal(); L = null; Sfx.music(0); show('map'); },
@@ -296,7 +361,10 @@
           if (window.FX) { FX.shatter(p, why); R.burst(p.x + 5, p.y + 7, '#5eead4', 8, 120); }
           else { R.burst(p.x + 5, p.y + 7, '#14b8a6', 16, 160); R.burst(p.x + 5, p.y + 4, '#e2e8f0', 8, 120); R.burst(p.x + 5, p.y + 7, '#ff7a1a', 6, 140); }
           if (navigator.vibrate) try { navigator.vibrate(40); } catch (er) { /* ignore */ }
+          run.causes[why] = (run.causes[why] || 0) + 1;
           if (TIPS[why] && !run.tips[why]) { run.tips[why] = 1; setTimeout(() => toast(TIPS[why], 3.2), 500); }
+          else if (TIPS[why] && run.causes[why] === 3) setTimeout(() => toast('Same trap again. ' + TIPS[why], 3.6), 500);
+          if (s.deaths >= 6 && !run.offered && !run.assist && save.assistOk) { run.offered = true; setTimeout(offerAssist, 900); }
           updHud(); break;
         case 'pop': Sfx.play('pop'); break;
         case 'term': Sfx.play('term'); break;
@@ -316,12 +384,24 @@
   }
 
   // ---------- loop ----------
-  let last = performance.now(), acc = 0, time = 0;
+  let last = performance.now(), acc = 0, time = 0, kcT = 0;
+  // cheap bloom: shrink the frame into a small canvas and add it back on top, blurred by the upscale
+  const bloomCv = document.createElement('canvas'), bctx = bloomCv.getContext('2d');
+  function bloom() {
+    if (!save.glow) return;
+    const bw = Math.max(1, Math.round(cv.width / 6)), bh = Math.max(1, Math.round(cv.height / 6));
+    if (bloomCv.width !== bw || bloomCv.height !== bh) { bloomCv.width = bw; bloomCv.height = bh; }
+    bctx.imageSmoothingEnabled = true; bctx.globalCompositeOperation = 'copy'; bctx.filter = 'brightness(0.9) contrast(1.6)';
+    bctx.drawImage(cv, 0, 0, bw, bh); bctx.filter = 'none';
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.32;
+    ctx.drawImage(bloomCv, 0, 0, cv.width, cv.height); ctx.restore(); ctx.imageSmoothingEnabled = false;
+  }
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
     if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('on'); }
     if (mode === 'play' && L) {
-      acc += dt;
+      acc += run.assist ? dt * 0.75 : dt;
+      kcT += dt; if (kcT > 0.25) { kcT = 0; updKc(); }
       let n = 0;
       while (acc >= Sim.DT && n < 4) {
         Sim.step(L, s, inp); acc -= Sim.DT; n++;
@@ -333,7 +413,7 @@
       }
       if (n >= 4) acc = 0;
       R.tick(dt);
-      R.draw(ctx, vw, VH, L, s, C.theme, time, { dt });
+      R.draw(ctx, vw, VH, L, s, C.theme, time, { dt }); bloom();
     } else if (L && (mode === 'paused' || mode === 'question' || mode === 'done')) {
       R.tick(dt);
       R.draw(ctx, vw, VH, L, s, C.theme, time, { dt });
@@ -345,7 +425,7 @@
       for (let k = 0; k < 2 && k * Sim.DT < dt + 0.001; k++) { Sim.step(attractL, attract, a); if (window.FX) FX.step(attractL, attract); }
       attract.ev.length = 0;
       if (attract.p.x > attractL.W * 16 - 400) attract = Sim.newRun(attractL);
-      R.draw(ctx, vw, VH, attractL, attract, attractTheme, time, { dt, snap: true });
+      R.draw(ctx, vw, VH, attractL, attract, attractTheme, time, { dt, snap: true }); bloom();
     }
     requestAnimationFrame(frame);
   }
@@ -368,5 +448,5 @@
   };
   window.__BR = { get s() { return s; }, get L() { return L; }, startCase, get mode() { return mode; }, answer: (q) => { Sim.answer(s, q); }, save: () => save };
 
-  show('title'); mode = 'title';
+  applyLook(); show('title'); mode = 'title';
 })();

@@ -101,3 +101,42 @@ details.file h4{font-size:12px;margin-top:8px;color:#5eead4;letter-spacing:1px}
 .card h4{font-size:12px;color:#5eead4;letter-spacing:1px;margin-top:6px}
 .rotate{position:fixed;inset:0;background:#05080f;display:none;align-items:center;justify-content:center;text-align:center;font-size:16px;padding:30px;z-index:99}
 @media (orientation:portrait){.rotate{display:flex}}
+/* ---------- SOC edition ---------- */
+.scr.on{animation:scrIn .3s ease-out}
+@keyframes scrIn{from{opacity:0;transform:translateY(8px)}}
+.logo .g{position:relative;animation:neon 3.5s infinite}
+@keyframes neon{0%,100%{text-shadow:4px 4px 0 #0f172a,0 0 24px rgba(94,234,212,.45)}50%{text-shadow:4px 4px 0 #0f172a,0 0 38px rgba(94,234,212,.8)}}
+.logo .g::after{content:attr(data-t);position:absolute;left:0;top:0;color:#ff2d55;opacity:0;clip-path:inset(35% 0 45% 0);animation:glitch 5s infinite steps(1);text-shadow:none}
+@keyframes glitch{0%,90%,100%{opacity:0;transform:none}91%{opacity:.8;transform:translate(4px,-1px)}93%{opacity:.7;transform:translate(-4px,1px)}95%{opacity:0}}
+.logo .ed{font-size:.26em;letter-spacing:.5em;color:#fde68a;margin-top:.5em;text-shadow:0 0 12px rgba(253,230,138,.6)}
+.kchud{position:absolute;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 4px);left:50%;transform:translateX(-50%);display:flex;gap:4px;align-items:center;font-size:10px;pointer-events:none;white-space:nowrap}
+.kchud:empty{display:none}
+.kchud span{opacity:.7;letter-spacing:1px;font-weight:800}
+.kchud i{font-style:normal;padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.12);opacity:.55;transition:all .3s}
+.kchud i.past{opacity:.8;border-color:#7f1d2d;color:#fca5a5}
+.kchud i.at{opacity:1;background:#7f1d2d;border-color:#ff2d55;color:#fff;box-shadow:0 0 10px #ff2d55}
+.kchud .as{color:#fde68a;margin-left:4px}
+.intel{background:#0b1322;border:1px solid #1e3a5f;border-radius:10px;padding:8px 10px}
+.intel h4{margin:0 0 4px;color:#5eead4;letter-spacing:1px}.intel h4 small{color:#fca5a5;margin-left:6px}
+.intel .sub{font-size:11px;opacity:.7;margin:8px 0 4px}
+.techs{display:flex;flex-wrap:wrap;gap:4px}
+.tech{font-size:12px;background:#152036;border:1px solid #2b4a75;border-radius:6px;padding:3px 7px}.tech b{color:#93c5fd;font-family:monospace}
+.kc{display:flex;flex-wrap:wrap;gap:3px;margin:4px 0}
+.kc span{font-size:10.5px;padding:3px 6px;border-radius:5px;background:#111827;opacity:.45;border:1px solid #1f2937}
+.kc span.on{opacity:1;background:#3b0d17;border-color:#ef4444;color:#fecaca}
+.watch{margin:0;padding-left:18px;font-size:12.5px;line-height:1.45}
+.alert{text-align:left}.alert b{color:#fca5a5;font-family:monospace;margin-right:6px;font-size:11px}
+.ir-top{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:2px 0 6px}
+.sev{font-weight:900;padding:3px 10px;border-radius:6px;font-size:12px;letter-spacing:1px}
+.sev.s1{background:#7f1d1d;color:#fecaca}.sev.s2{background:#7c2d12;color:#fed7aa}.sev.s3{background:#713f12;color:#fef08a}.sev.s4{background:#14532d;color:#bbf7d0}
+.pill.ok{color:#86efac}
+.card details{background:#0b1322;border:1px solid #1e3a5f;border-radius:8px;padding:6px 10px;margin:6px 0}
+.card summary{cursor:pointer;font-weight:800;font-size:12px;letter-spacing:1px;color:#5eead4}
+.card details ul,.card details ol{margin:6px 0 2px;padding-left:20px;font-size:13px;line-height:1.45}
+.tl{list-style:none;padding-left:0!important;border-left:2px solid #2dd4bf;margin-left:6px!important}
+.tl li{position:relative;padding:0 0 6px 14px}.tl li::before{content:'';position:absolute;left:-6px;top:5px;width:10px;height:10px;border-radius:50%;background:#2dd4bf;box-shadow:0 0 8px #2dd4bf}
+.tl li b{display:block;font-size:11px;color:#fde68a}
+.card{animation:pop .22s ease-out}@keyframes pop{from{transform:scale(.94);opacity:0}}
+#crt{position:fixed;inset:0;pointer-events:none;z-index:50;display:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px);box-shadow:inset 0 0 140px rgba(0,0,0,.7)}
+body.crt #crt{display:block;animation:flick 4s infinite}
+@keyframes flick{0%,100%{opacity:1}50%{opacity:.9}}

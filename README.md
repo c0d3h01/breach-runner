@@ -1,11 +1,20 @@
-# Breach Runner
+# Breach Runner: SOC Edition (v4.0)
 
-An original side-scrolling platformer for Android about real cyber attacks.
-You play Patch, a small security robot. Each level is one real, public incident,
-from easy to advanced. The traps match the attack (fake floors for leaked
-passwords, phishing hooks, worms that chase you, push-spam bubbles, sleeping
-backdoor bugs), and terminals along the way ask quiz questions about what
-really happened. Answer to open the firewall gate and keep running.
+An original side-scrolling platformer for Android about real cyber attacks, now built for security engineers.
+You play Patch, a small security robot working the night shift at Blue Harbor SOC (a fictional security team).
+Each level is one real, public incident, from easy to expert. The traps match the attack (fake floors for leaked
+passwords, phishing hooks, worms that chase you, push-spam bubbles, sleeping backdoor bugs), and terminals along
+the way ask questions about what really happened. Answer to open the firewall gate and keep running.
+
+## What the SOC Edition adds
+- **Threat intel before each run:** severity, the kill chain stages the attack went through, and MITRE ATT&CK techniques to study for this kind of attack.
+- **Kill chain strip** in the HUD that lights up stage by stage as you run through the level.
+- **Triage drill** after each case: pick the one real alert out of three, the way an analyst would.
+- **Incident report** at the end: severity, your stats, a timeline, the ATT&CK techniques, how to detect it, how to respond and the lessons.
+- **Detection and response playbook** for every case in the case files.
+- **Adaptive help:** a tip after 3 deaths at the same trap, and an offer of slow motion after 6 deaths.
+- **Look:** neon bloom glow and a retro scanline screen, both in Settings.
+- Progress from v3 carries over.
 
 ## Cases
 130 levels: a training level plus 129 real, public incidents in four tiers (33 Easy, 46 Medium, 37 Advanced, 13 Expert). Close 5 cases in a tier to open the next one.
@@ -145,12 +154,13 @@ really happened. Answer to open the firewall gate and keep running.
 
 ## Controls
 Left/right pad and a jump button (touch), or arrow keys / A-D and Space on a keyboard.
-Settings: sound, music, left-handed layout, bigger buttons.
+Settings: sound, music, left-handed layout, bigger buttons, glow, retro screen.
 
 ## Layout
 - `www/` the whole game (HTML5 canvas, works offline)
   - `js/sim.js` level builder and physics (deterministic, 60 steps a second)
   - `js/cases.js` the first 12 hand-built cases; `js/cases_more1.js`, `js/cases_more2.js` the other 118 cases
+  - `js/soc.js` the SOC layer: kill chain stages, ATT&CK techniques, playbooks and triage alerts for each kind of attack
   - `js/levelgen.js` builds a level for each case from trap pieces that match its attack (seeded, so the same every time)
   - `js/fx.js` visual physics with Matter.js: the robot breaking apart, tumbling crates, falling gate bars, rubble, the scarf
   - `js/render.js` pixel-art drawing, `js/audio.js` chiptune sound, `js/main.js` screens and input
