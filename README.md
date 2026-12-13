@@ -181,3 +181,6 @@ To play in a browser instead, open `www/index.html`.
 ## Web samples
 `web-samples/` holds four small playable prototypes of other ways to play the same cases
 (Incident Room, SOC Night Shift, Kill Chain Tactics and Firewall Frontier). Open `web-samples/index.html`.
+
+## Licence
+MIT, see `LICENSE`.
