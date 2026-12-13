@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Breach Runner</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="cv"></canvas>
+
+  <div id="hud" hidden>
+    <div class="hl"><b id="hTitle"></b><span id="hSub"></span></div>
+    <div class="hc"><span id="hChips" class="pill">◆ 0/0</span><span id="hQs" class="pill">? 0/0</span><span id="hDeaths" class="pill">☠ 0</span></div>
+    <button id="pauseBtn" class="icon" aria-label="Pause">❚❚</button>
+  </div>
+  <div id="toast"></div>
+
+  <div id="pad" hidden>
+    <div id="dpad"><span class="arrow l">◀</span><span class="arrow r">▶</span></div>
+    <div id="jumpBtn">▲</div>
+  </div>
+
+  <section id="scr-title" class="scr">
+    <div class="titlebox">
+      <div class="logo"><span>BREACH</span><span class="o">RUNNER</span></div>
+      <p class="tag">Run through 129 real cyber attacks, from easy to expert.</p>
+      <div class="col">
+        <button class="btn big" id="bPlay">▶ Play</button>
+        <button class="btn" id="bFiles">Case files</button>
+        <button class="btn" id="bSettings">Settings</button>
+      </div>
+      <p class="foot">Landscape · on-screen controls · works offline</p>
+    </div>
+  </section>
+
+  <section id="scr-map" class="scr">
+    <div class="bar"><button class="btn sm" data-go="title">◀ Back</button><b>Choose a case</b><span id="mapStars" class="pill">★ 0</span></div>
+    <div id="mapList" class="maplist"></div>
+  </section>
+
+  <section id="scr-brief" class="scr">
+    <div class="bar"><button class="btn sm" data-go="map">◀ Cases</button><b id="bfTitle"></b><span id="bfTier" class="pill"></span></div>
+    <div class="brief">
+      <div class="bfhead"><div class="bforg" id="bfOrg"></div><div class="bfatk" id="bfAtk"></div></div>
+      <ol id="bfList"></ol>
+      <p class="hint" id="bfHint"></p>
+      <div class="row"><button class="btn big" id="bStart">▶ Start case</button></div>
+    </div>
+  </section>
+
+  <section id="scr-files" class="scr">
+    <div class="bar"><button class="btn sm" data-go="title">◀ Back</button><b>Case files</b><span class="pill" id="filesCount"></span></div>
+    <div id="filesList" class="files"></div>
+  </section>
+
+  <section id="scr-settings" class="scr">
+    <div class="bar"><button class="btn sm" data-go="title">◀ Back</button><b>Settings</b><span></span></div>
+    <div class="settings">
+      <label class="set"><span>Sound effects</span><input type="checkbox" id="sSfx"></label>
+      <label class="set"><span>Music</span><input type="checkbox" id="sMusic"></label>
+      <label class="set"><span>Jump button on the left</span><input type="checkbox" id="sLefty"></label>
+      <label class="set"><span>Bigger controls</span><input type="checkbox" id="sBig"></label>
+      <button class="btn danger" id="sReset">Reset all progress</button>
+      <p class="foot">Controls: hold the arrow pad to run, tap ▲ to jump, hold it to jump higher. On a keyboard use the arrows and Space.</p>
+    </div>
+  </section>
+
+  <div class="rotate">Turn your phone sideways to play.</div>
+  <div id="modal" hidden><div class="card" id="modalCard"></div></div>
+</div>
+<script src="js/matter.min.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/cases.js"></script>
+<script src="js/cases_more1.js"></script>
+<script src="js/cases_more2.js"></script>
+<script src="js/levelgen.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/render.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
