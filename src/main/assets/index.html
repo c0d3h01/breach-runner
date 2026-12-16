@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Breach Runner • Night Shift</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="world"></canvas>
+    <main id="home">
+      <section>
+        <header><i></i> BLUE HARBOR / NIGHT SHIFT</header>
+        <h1>BREACH<br /><em>RUNNER</em></h1>
+        <button class="primary" id="play"><span>Play now</span><small id="target"></small></button>
+        <nav>
+          <button id="cases">Missions</button>
+          <button id="settings">Loadout</button>
+          <button id="archive">Case files</button>
+        </nav>
+      </section>
+      <div class="status"><span id="career"></span></div>
+    </main>
+    <template id="loadout">
+      <aside>
+        <canvas width="240" height="216" id="portrait"></canvas>
+        <div class="row">
+          <button id="prev" aria-label="Previous robot">‹</button><b id="name"></b
+          ><button id="next" aria-label="Next robot">›</button>
+        </div>
+      </aside>
+      <h2>Loadout</h2>
+      <label>Armor<input id="tint" type="color" /></label>
+      <label
+        >Rendering<select id="quality">
+          <option value="1">Battery saver</option>
+          <option value="2">Balanced</option>
+          <option value="3">Ultra</option>
+        </select></label
+      >
+      <label
+        >Movement<select id="layout">
+          <option>WASD</option>
+          <option>IJKL</option>
+          <option>ESDF</option>
+        </select></label
+      >
+      <label>Sound effects<input type="checkbox" id="sfx" /></label>
+      <label>Camera shake<input type="checkbox" id="shake" /></label>
+      <label>Large controls<input type="checkbox" id="big" /></label>
+      <label>Actions on left<input type="checkbox" id="lefty" /></label>
+      <p>Hold ▶ to run · Tap ▲ to jump · Tap Dash to boost</p>
+    </template>
+    <section id="run" hidden>
+      <div class="row">
+        <b id="mission"></b><span id="stats"></span><button id="pause" aria-label="Pause">Ⅱ</button>
+      </div>
+      <div id="hint">Hold ▶ to run · Tap ▲ to jump</div>
+      <progress id="route"></progress>
+      <footer>
+        <button data-key="left">◀</button><button data-key="right">▶</button
+        ><button data-key="dash">Dash</button><button data-key="jump">▲</button>
+      </footer>
+    </section>
+    <div id="modal" hidden><article id="modalCard" role="dialog" aria-modal="true"></article></div>
+    <script src="data/cases.js"></script>
+    <script src="game/engine.js"></script>
+    <script src="game/score.js"></script>
+    <script src="art/brush.js"></script>
+    <script src="art/robot.js"></script>
+    <script src="art/city.js"></script>
+    <script src="art/world.js"></script>
+    <script src="game/profile.js"></script>
+    <script src="game/controls.js"></script>
+    <script src="ui/screens.js"></script>
+    <script src="main.js"></script>
+  </body>
+</html>
