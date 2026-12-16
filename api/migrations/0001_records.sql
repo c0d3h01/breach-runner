@@ -1,0 +1,10 @@
+CREATE TABLE players (
+  digest TEXT PRIMARY KEY
+) WITHOUT ROWID;
+
+CREATE TABLE records (
+  player TEXT NOT NULL REFERENCES players(digest) ON DELETE CASCADE,
+  mission INTEGER NOT NULL,
+  points INTEGER NOT NULL,
+  PRIMARY KEY (player, mission)
+) WITHOUT ROWID;
